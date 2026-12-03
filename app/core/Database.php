@@ -1,10 +1,8 @@
 <?php
-class Database
-{
+class Database{
     private static ?PDO $pdo = null;
 
-    public static function koneksi(): PDO
-    {
+    public static function koneksi(): PDO {
         if (self::$pdo === null) {
             $cfg = require BASE_PATH . '/app/config/database.php';
             $dsn = "mysql:host={$cfg['host']};dbname={$cfg['dbname']};charset={$cfg['charset']}";

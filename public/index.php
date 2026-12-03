@@ -1,10 +1,17 @@
 <?php
+define('BASE_PATH', dirname(__DIR__));
+
 session_start();
 
-define('BASE_PATH', dirname(__DIR__));
 define('BASE_URL', rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/'));
 
+require BASE_PATH . '/app/core/Controller.php';
+require BASE_PATH . '/app/core/Database.php';
 require BASE_PATH . '/app/core/helpers.php';
+require BASE_PATH . '/app/core/Model.php';
+
+Database::koneksi();
+echo 'Koneksi berhasil!';
 
 spl_autoload_register(function (string $kelas) {
     foreach (['core', 'models', 'controllers'] as $folder) {
