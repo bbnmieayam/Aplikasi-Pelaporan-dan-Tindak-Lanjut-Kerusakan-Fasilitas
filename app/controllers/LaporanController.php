@@ -3,7 +3,15 @@ class LaporanController extends Controller {
     private Laporan $laporan;
     private KategoriFasilitas $kategori;
 
-    private const STATUS_VALID = ['menunggu', 'diproses', 'selesai'];
+    private const STATUS_VALID = ['menunggu', 'dikonfirmasi', 'diterima', 'diproses', 'selesai'];
+
+    // status sekarang => [role yang boleh menekan, status berikutnya, tulisan tombol]
+    public const ALUR = [
+        'menunggu'     => ['admin', 'dikonfirmasi', 'Konfirmasi laporan'],
+        'dikonfirmasi' => ['teknisi', 'diterima', 'Terima laporan'],
+        'diterima'     => ['teknisi', 'diproses', 'Mulai kerjakan'],
+        'diproses'     => ['teknisi', 'selesai', 'Tandai selesai'],
+    ];
 
     public function __construct() {
         wajib_login();
@@ -20,9 +28,14 @@ class LaporanController extends Controller {
 
         $userId = $user['role'] === 'pelapor' ? (int) $user['id'] : null;
 
+        $daftar = $this->laporan->semuaDenganRelasi($userId, $status);
+        if ($user['role'] === 'teknisi') {   // teknisi hanya melihat yang sudah dikonfirmasi
+            $daftar = array_filter($daftar, fn($l) => $l['status'] !== 'menunggu');
+        }
+
         $this->view('laporan/index', [
             'judul'   => 'Daftar Laporan',
-            'laporan' => $this->laporan->semuaDenganRelasi($userId, $status),
+            'laporan' => $daftar,
             'status'  => $status,
         ]);
     }
@@ -117,22 +130,23 @@ class LaporanController extends Controller {
     }
 
     public function ubahStatus(): void {
-        wajib_role(['teknisi']);
+        wajib_role(['admin', 'teknisi']);
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect('index.php?page=laporan');
         }
 
-        $id     = (int) ($_POST['id'] ?? 0);
-        $status = $_POST['status'] ?? '';
+        $data    = $this->ambilLaporan((int) ($_POST['id'] ?? 0));
+        $langkah = self::ALUR[$data['status']] ?? null;
 
-        if (!$this->laporan->cari($id) || !in_array($status, self::STATUS_VALID, true)) {
-            set_flash('error', 'Data tidak valid.');
+        // 'dari' mencegah klik ganda melompati satu tahap
+        if (!$langkah || $langkah[0] !== user_login()['role'] || ($_POST['dari'] ?? '') !== $data['status']) {
+            set_flash('error', 'Status laporan sudah berubah atau Anda tidak punya akses.');
         } else {
-            $this->laporan->ubahStatus($id, $status);
-            set_flash('sukses', 'Status laporan diperbarui.');
+            $this->laporan->ubahStatus((int) $data['id'], $langkah[1]);
+            set_flash('sukses', 'Status laporan sekarang: ' . $langkah[1] . '.');
         }
-        $this->redirect('index.php?page=laporan&aksi=detail&id=' . $id);
+        $this->redirect('index.php?page=laporan&aksi=detail&id=' . (int) $data['id']);
     }
 
     private function ambilLaporan(?int $id = null): array {
@@ -140,7 +154,9 @@ class LaporanController extends Controller {
         $data = $this->laporan->cariDenganRelasi($id);
         $user = user_login();
 
-        if (!$data || ($user['role'] === 'pelapor' && (int) $data['user_id'] !== (int) $user['id'])) {
+        if (!$data
+            || ($user['role'] === 'pelapor' && (int) $data['user_id'] !== (int) $user['id'])
+            || ($user['role'] === 'teknisi' && $data['status'] === 'menunggu')) {
             set_flash('error', 'Laporan tidak ditemukan.');
             $this->redirect('index.php?page=laporan');
         }

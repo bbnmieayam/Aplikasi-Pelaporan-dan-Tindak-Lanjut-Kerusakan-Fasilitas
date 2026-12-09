@@ -21,7 +21,7 @@ class Laporan extends Model {
             $params['status'] = $status;
         }
 
-        $stmt = $this->db->prepare($sql . " ORDER BY l.created_at DESC");
+        $stmt = $this->db->prepare($sql . " ORDER BY l.waktu_lapor DESC");
         $stmt->execute($params);
         return $stmt->fetchAll();
     }
@@ -79,7 +79,7 @@ class Laporan extends Model {
         $stmt = $this->db->prepare($sql . " GROUP BY status");
         $stmt->execute($params);
 
-        $hasil = ['menunggu' => 0, 'diproses' => 0, 'selesai' => 0];
+        $hasil = ['menunggu' => 0, 'dikonfirmasi' => 0, 'diterima' => 0, 'diproses' => 0, 'selesai' => 0];
         foreach ($stmt->fetchAll() as $baris) {
             $hasil[$baris['status']] = (int) $baris['jumlah'];
         }
