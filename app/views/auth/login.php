@@ -11,8 +11,8 @@
     </section>
     <form method="post" class="panel">
         <h2>Masuk</h2>
-        <label>Email <input type="email" name="email" autocomplete="off" required></label>
-        <label>Password <input type="password" name="password" autocomplete="new-password" required></label>
+        <label>Email <input type="email" name="email" required></label>
+        <label>Password <input type="password" name="password" required></label>
         <button>Masuk</button>
         <p>Belum punya akun? <a href="<?= base_url('index.php?page=auth&aksi=register') ?>">Daftar</a></p>
     </form>

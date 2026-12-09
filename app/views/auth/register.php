@@ -11,10 +11,10 @@
     </section>
     <form method="post" class="panel">
         <h2>Daftar akun</h2>
-        <label>Nama <input name="nama" autocomplete="off" ...></label>
-        <label>Email <input type="email" name="email" autocomplete="off" ...></label>
-        <label>Password ... <input type="password" name="password" autocomplete="new-password" ...></label>
-        <label>Ulangi password <input type="password" name="konfirmasi" autocomplete="new-password" ...></label>
+        <label>Nama <input name="nama"  required></label>
+        <label>Email <input type="email" name="email" required></label>
+        <label>Password <input type="password" name="password"  required></label>
+        <label>Ulangi password <input type="password" name="konfirmasi"  required></label>
         <button>Daftar</button>
         <p>Sudah punya akun? <a href="<?= base_url('index.php?page=auth&aksi=login') ?>">Masuk</a></p>
     </form>
