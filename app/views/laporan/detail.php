@@ -1,31 +1,70 @@
-<?php require __DIR__ . '/../layout/header.php'; ?>
-<p><a href="<?= base_url('index.php?page=laporan') ?>">&larr; Daftar laporan</a></p>
+<?php
+require __DIR__ . '/../layout/header.php';
+
+$role   = user_login()['role']; 
+$status = $data['status'];        
+
+$alamatFoto = base_url('uploads/' . rawurlencode($data['foto']));
+$waktu      = date('d/m/Y H:i', strtotime($data['waktu_lapor']));
+
+$urutanTahap = ['menunggu', 'dikonfirmasi', 'diterima', 'diproses', 'selesai'];
+
+
+$posisiSekarang = 0;
+foreach ($urutanTahap as $nomor => $namaTahap) {
+    if ($namaTahap === $status) {
+        $posisiSekarang = $nomor;
+    }
+}
+
+$teksTombol = '';
+if ($status === 'menunggu' && $role === 'admin') {
+    $teksTombol = 'Konfirmasi laporan';
+} elseif ($status === 'dikonfirmasi' && $role === 'teknisi') {
+    $teksTombol = 'Terima laporan';
+} elseif ($status === 'diterima' && $role === 'teknisi') {
+    $teksTombol = 'Mulai kerjakan';
+} elseif ($status === 'diproses' && $role === 'teknisi') {
+    $teksTombol = 'Tandai selesai';
+}
+?>
+<p><a href="<?php echo base_url('index.php?page=laporan'); ?>">&larr; Daftar laporan</a></p>
+
 <article class="dua rinci">
     <div>
-        <h1><?= e($data['nama_kategori']) ?> di <?= e($data['lokasi']) ?></h1>
-        <p><span class="status <?= e($data['status']) ?>"><?= e(ucfirst($data['status'])) ?></span></p>
-        <p>Dilaporkan oleh <?= e($data['nama_pelapor']) ?>, <?= date('d/m/Y H:i', strtotime($data['waktu_lapor'])) ?>
-        </p>
-        <p><?= nl2br(e($data['deskripsi'])) ?></p>
-        <img class="foto" src="<?= base_url('uploads/' . rawurlencode($data['foto'])) ?>" alt="Foto bukti kerusakan">
+        <h1><?php echo e($data['nama_kategori']); ?> di <?php echo e($data['lokasi']); ?></h1>
+        <p><span class="status <?php echo e($status); ?>"><?php echo e(ucfirst($status)); ?></span></p>
+        <p>Dilaporkan oleh <?php echo e($data['nama_pelapor']); ?>, <?php echo $waktu; ?></p>
+
+        <p><?php echo nl2br(e($data['deskripsi'])); ?></p>
+
+        <img class="foto" src="<?php echo $alamatFoto; ?>" alt="Foto bukti kerusakan">
     </div>
+
     <aside>
         <h2>Progres</h2>
         <ol class="alur">
-            <?php $tahap = ['menunggu', 'dikonfirmasi', 'diterima', 'diproses', 'selesai'];
-            $kini = array_search($data['status'], $tahap); ?>
-            <?php foreach ($tahap as $i => $t): ?>
-                <li class="<?= $i <= $kini ? 'lewat' : '' ?>"><?= ucfirst($t) ?></li>
-            <?php endforeach; ?>
+            <?php foreach ($urutanTahap as $nomor => $namaTahap) { ?>
+                <?php
+                $kelasTahap = '';
+                if ($nomor <= $posisiSekarang) {
+                    $kelasTahap = 'lewat';
+                }
+                ?>
+                <li class="<?php echo $kelasTahap; ?>"><?php echo e(ucfirst($namaTahap)); ?></li>
+            <?php } // akhir foreach tahap ?>
         </ol>
-        <?php $langkah = LaporanController::ALUR[$data['status']] ?? null; ?>
-        <?php if ($langkah && $langkah[0] === user_login()['role']): ?>
-            <form method="post" action="<?= base_url('index.php?page=laporan&aksi=ubahStatus') ?>">
-                <input type="hidden" name="id" value="<?= (int) $data['id'] ?>">
-                <input type="hidden" name="dari" value="<?= e($data['status']) ?>">
-                <button><?= e($langkah[2]) ?></button>
+
+        <?php if ($teksTombol !== '') { ?>
+            <!-- Form ini hanya muncul untuk user yang memang berhak menekan tombolnya -->
+            <form method="post" action="<?php echo base_url('index.php?page=laporan&aksi=ubahStatus'); ?>">
+                <input type="hidden" name="id" value="<?php echo intval($data['id']); ?>">
+                <!-- "dari" = status saat form dibuka. Controller membandingkannya supaya
+                     klik ganda tidak melompati satu tahap -->
+                <input type="hidden" name="dari" value="<?php echo e($status); ?>">
+                <button><?php echo e($teksTombol); ?></button>
             </form>
-        <?php endif; ?>
+        <?php } ?>
     </aside>
 </article>
 <?php require __DIR__ . '/../layout/footer.php'; ?>

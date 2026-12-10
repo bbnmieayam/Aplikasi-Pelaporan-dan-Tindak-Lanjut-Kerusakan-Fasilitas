@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Waktu pembuatan: 09 Des 2026 pada 04.02
+-- Waktu pembuatan: 10 Des 2026 pada 07.48
 -- Versi server: 8.4.7
 -- Versi PHP: 8.3.28
 
@@ -33,7 +33,25 @@ CREATE TABLE IF NOT EXISTS `kategori_fasilitas` (
   `nama_kategori` varchar(50) COLLATE utf8mb4_general_ci NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `nama_kategori` (`nama_kategori`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data untuk tabel `kategori_fasilitas`
+--
+
+INSERT INTO `kategori_fasilitas` (`id`, `nama_kategori`) VALUES
+(1, 'AC'),
+(10, 'Air Bersih'),
+(12, 'Area Parkir'),
+(6, 'Jaringan Wi-Fi'),
+(8, 'Lampu'),
+(11, 'Lift dan Tangga'),
+(2, 'Listrik'),
+(4, 'Meja dan Kursi'),
+(9, 'Papan Tulis'),
+(7, 'Pintu dan Jendela'),
+(5, 'Proyektor'),
+(3, 'Toilet');
 
 -- --------------------------------------------------------
 
@@ -71,7 +89,16 @@ CREATE TABLE IF NOT EXISTS `users` (
   `role` enum('pelapor','teknisi','admin') COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'pelapor',
   PRIMARY KEY (`id`),
   UNIQUE KEY `email` (`email`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data untuk tabel `users`
+--
+
+INSERT INTO `users` (`id`, `nama`, `email`, `password`, `role`) VALUES
+(1, 'agus', 'agus@gmail.com', '$2y$10$u1y4Hl1il6vqVC3RG2WX.u7axSGs/wKfGaCvaNUaQfKTLUOgLt7QG', 'pelapor'),
+(2, 'admin', 'admin@gmail.com', '$2y$10$SUksPNt4Kdb9/laghBSs.Oc2pLADXChbC91Y/XglCNDVn7IFkhahi', 'admin'),
+(3, 'teknisi', 'teknisi@gmail.com', '$2y$10$fbRDLAfobNATp.OaMoi4o.v8xkTigQxIZ0Xm0Gsz9Sf6Kr2/LcJP6', 'teknisi');
 
 --
 -- Ketidakleluasaan untuk tabel pelimpahan (Dumped Tables)
