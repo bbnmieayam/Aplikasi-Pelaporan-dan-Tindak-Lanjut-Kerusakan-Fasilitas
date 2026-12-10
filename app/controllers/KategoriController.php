@@ -26,7 +26,7 @@ class KategoriController extends Controller {
                 $this->kategori->buat($nama);
                 set_flash('sukses', 'Kategori berhasil ditambahkan.');
             }
-            $this->redirect('index.php?page=kategori');
+            $this->redirect('index.php?c=kategori');
         }
 
         $this->view('kategori/tambah', ['judul' => 'Tambah Kategori']);
@@ -38,7 +38,7 @@ class KategoriController extends Controller {
 
         if (!$data) {
             set_flash('error', 'Kategori tidak ditemukan.');
-            $this->redirect('index.php?page=kategori');
+            $this->redirect('index.php?c=kategori');
         }
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -46,16 +46,16 @@ class KategoriController extends Controller {
 
             if ($nama === '') {
                 set_flash('error', 'Nama kategori wajib diisi.');
-                $this->redirect("index.php?page=kategori&aksi=edit&id=$id");
+                $this->redirect("index.php?c=kategori&aksi=edit&id=$id");
             }
             if ($this->kategori->namaTerpakai($nama, $id)) {
                 set_flash('error', 'Nama kategori sudah ada.');
-                $this->redirect("index.php?page=kategori&aksi=edit&id=$id");
+                $this->redirect("index.php?c=kategori&aksi=edit&id=$id");
             }
 
             $this->kategori->ubah($id, $nama);
             set_flash('sukses', 'Kategori berhasil diubah.');
-            $this->redirect('index.php?page=kategori');
+            $this->redirect('index.php?c=kategori');
         }
 
         $this->view('kategori/edit', ['judul' => 'Edit Kategori', 'data' => $data]);
@@ -63,7 +63,7 @@ class KategoriController extends Controller {
 
     public function hapus(): void {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            $this->redirect('index.php?page=kategori');
+            $this->redirect('index.php?c=kategori');
         }
 
         $id = (int) ($_POST['id'] ?? 0);
@@ -74,6 +74,6 @@ class KategoriController extends Controller {
             $this->kategori->hapus($id);
             set_flash('sukses', 'Kategori berhasil dihapus.');
         }
-        $this->redirect('index.php?page=kategori');
+        $this->redirect('index.php?c=kategori');
     }
 }

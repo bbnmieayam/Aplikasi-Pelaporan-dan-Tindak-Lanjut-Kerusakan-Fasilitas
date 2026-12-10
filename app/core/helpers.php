@@ -33,7 +33,7 @@ function user_login(): ?array{
 function wajib_login(): void{
     if (!sudah_login()) {
         set_flash('error', 'Silakan login terlebih dahulu.');
-        header('Location: ' . base_url('index.php?page=auth&aksi=login'));
+        header('Location: ' . base_url('index.php?c=auth&aksi=login'));
         exit;
     }
 }

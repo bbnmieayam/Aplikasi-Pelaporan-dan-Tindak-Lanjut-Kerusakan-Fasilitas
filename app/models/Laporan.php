@@ -8,7 +8,7 @@ class Laporan extends Model {
          JOIN users u ON u.id = l.user_id
          JOIN kategori_fasilitas k ON k.id = l.kategori_id";
 
-    public function semuaDenganRelasi(?int $userId = null, ?string $status = null): array {
+    public function semuaDenganRelasi(?int $userId = null, ?string $status = null, bool $khususTeknisi = false): array {
         $sql = self::SELECT_RELASI . " WHERE 1=1";
         $params = [];
 
@@ -16,12 +16,15 @@ class Laporan extends Model {
             $sql .= " AND l.user_id = :user_id";
             $params['user_id'] = $userId;
         }
+        if ($khususTeknisi) {
+            $sql .= " AND l.status <> 'menunggu'";
+        }
         if ($status !== null && $status !== '') {
             $sql .= " AND l.status = :status";
             $params['status'] = $status;
         }
 
-        $stmt = $this->db->prepare($sql . " ORDER BY l.created_at DESC");
+        $stmt = $this->db->prepare($sql . " ORDER BY l.waktu_lapor DESC");
         $stmt->execute($params);
         return $stmt->fetchAll();
     }
@@ -64,9 +67,21 @@ class Laporan extends Model {
         return $stmt->execute($params);
     }
 
-    public function ubahStatus(int $id, string $status): bool {
-        $stmt = $this->db->prepare("UPDATE laporan SET status = :status WHERE id = :id");
-        return $stmt->execute(['status' => $status, 'id' => $id]);
+    public function ubahStatus(int $id, string $status, ?string $catatanAdmin = null, ?string $catatanTeknisi = null): bool {
+        $sql = "UPDATE laporan SET status = :status";
+        $params = ['status' => $status, 'id' => $id];
+
+        if ($catatanAdmin !== null) {
+            $sql .= ", catatan_admin = :catatan_admin";
+            $params['catatan_admin'] = $catatanAdmin;
+        }
+        if ($catatanTeknisi) {
+            $sql .= ", catatan_teknisi = :catatan_teknisi";
+            $params['catatan_teknisi'] = $catatanTeknisi;
+        }
+
+        $stmt = $this->db->prepare($sql . " WHERE id = :id");
+        return $stmt->execute($params);
     }
 
     public function statistik(?int $userId = null): array {
@@ -79,9 +94,11 @@ class Laporan extends Model {
         $stmt = $this->db->prepare($sql . " GROUP BY status");
         $stmt->execute($params);
 
-        $hasil = ['menunggu' => 0, 'diproses' => 0, 'selesai' => 0];
+        $hasil = ['menunggu' => 0, 'dikonfirmasi' => 0, 'diproses' => 0, 'diperbaiki' => 0, 'selesai' => 0];
         foreach ($stmt->fetchAll() as $baris) {
-            $hasil[$baris['status']] = (int) $baris['jumlah'];
+            if (isset($hasil[$baris['status']])) {
+                $hasil[$baris['status']] = (int) $baris['jumlah'];
+            }
         }
         return $hasil;
     }

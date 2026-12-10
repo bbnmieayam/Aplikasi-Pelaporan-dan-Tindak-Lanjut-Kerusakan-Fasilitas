@@ -8,7 +8,7 @@ class AuthController extends Controller {
 
     public function login(): void {
         if (sudah_login()) {
-            $this->redirect('index.php?page=dashboard');
+            $this->redirect('index.php?c=dashboard');
         }
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -17,14 +17,14 @@ class AuthController extends Controller {
 
             if ($email === '' || $password === '') {
                 set_flash('error', 'Email dan password wajib diisi.');
-                $this->redirect('index.php?page=auth&aksi=login');
+                $this->redirect('index.php?c=auth&aksi=login');
             }
 
             $data = $this->user->cariByEmail($email);
 
             if (!$data || !password_verify($password, $data['password'])) {
                 set_flash('error', 'Email atau password salah.');
-                $this->redirect('index.php?page=auth&aksi=login');
+                $this->redirect('index.php?c=auth&aksi=login');
             }
 
             session_regenerate_id(true);
@@ -35,7 +35,7 @@ class AuthController extends Controller {
                 'role'  => $data['role'],
             ];
 
-            $this->redirect('index.php?page=dashboard');
+            $this->redirect('index.php?c=dashboard');
         }
 
         $this->view('auth/login', ['judul' => 'Login']);
@@ -63,12 +63,12 @@ class AuthController extends Controller {
 
             if ($error) {
                 set_flash('error', $error);
-                $this->redirect('index.php?page=auth&aksi=register');
+                $this->redirect('index.php?c=auth&aksi=register');
             }
 
             $this->user->buat($nama, $email, $password);
             set_flash('sukses', 'Registrasi berhasil, silakan login.');
-            $this->redirect('index.php?page=auth&aksi=login');
+            $this->redirect('index.php?c=auth&aksi=login');
         }
 
         $this->view('auth/register', ['judul' => 'Register']);
@@ -79,6 +79,6 @@ class AuthController extends Controller {
         session_destroy();
         session_start();
         set_flash('sukses', 'Anda sudah keluar.');
-        $this->redirect('index.php?page=auth&aksi=login');
+        $this->redirect('index.php?c=auth&aksi=login');
     }
 }

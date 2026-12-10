@@ -10,8 +10,6 @@ require BASE_PATH . '/app/core/Database.php';
 require BASE_PATH . '/app/core/helpers.php';
 require BASE_PATH . '/app/core/Model.php';
 
-Database::koneksi();
-echo 'Koneksi berhasil!';
 
 spl_autoload_register(function (string $kelas) {
     foreach (['core', 'models', 'controllers'] as $folder) {
@@ -31,7 +29,7 @@ $daftar = [
 ];
 
 $c = $_GET['c'] ?? 'dashboard';
-$a = $_GET['a'] ?? 'index';
+$a = $_GET['aksi'] ?? 'index';
 
 if (!isset($daftar[$c])) {
     http_response_code(404);
